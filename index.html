@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="A simplified macOS USB installation workflow using a prepared DMG image, balenaEtcher and your compatible OpenCore EFI.">
+<title>OpenCore Direct Flash | macOS USB Installer</title>
+<style>
+:root{--bg:#080b12;--panel:#101725;--line:rgba(148,163,184,.17);--muted:#9ba9bd;--text:#f4f7fb;--blue:#63a8ff;--purple:#9b7bff;--green:#7ee0bd}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c3155 0,transparent 42%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+a{color:inherit;text-decoration:none}.wrap{width:min(1100px,calc(100% - 40px));margin:auto}
+nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.3px}.logo{width:35px;height:35px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;color:#07101d;font-weight:900}
+.navlinks{display:flex;gap:27px;color:#b8c4d6;font-size:14px}.navlinks a:hover{color:white}
+.hero{text-align:center;padding:104px 0 78px}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.035);color:#c5d6f2;font-size:12px;letter-spacing:1.2px;text-transform:uppercase}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+h1{font-size:clamp(43px,7vw,76px);line-height:1.04;letter-spacing:-3.5px;margin:25px 0 20px;font-weight:800}
+.gradient{background:linear-gradient(100deg,#fff 10%,#8fc4ff 48%,#b49aff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:690px;margin:0 auto;color:var(--muted);font-size:18px}
+.actions{display:flex;justify-content:center;gap:13px;flex-wrap:wrap;margin-top:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 21px;border-radius:11px;font-weight:700;font-size:14px;transition:.2s;border:1px solid var(--line)}
+.btn:hover{transform:translateY(-2px)}.primary{background:linear-gradient(110deg,#3989ed,#8063ed);box-shadow:0 10px 35px #477fe83d;border:0}.secondary{background:rgba(255,255,255,.045)}
+.note{font-size:12px;color:#8291a7;margin-top:17px}
+.preview{margin:12px auto 0;max-width:850px;border:1px solid rgba(148,180,230,.22);border-radius:19px;background:linear-gradient(145deg,rgba(24,39,64,.92),rgba(12,17,28,.96));padding:17px;box-shadow:0 35px 100px #0008;position:relative;overflow:hidden}
+.preview:before{content:"";position:absolute;width:330px;height:220px;right:-80px;top:-100px;background:#5b8df5;filter:blur(100px);opacity:.23}
+.windowbar{display:flex;gap:7px;padding:2px 3px 15px;border-bottom:1px solid var(--line)}.windowbar i{width:9px;height:9px;border-radius:50%;background:#526078}
+.terminal{padding:28px 24px;text-align:left;font:13px/2.1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b8c9e3;position:relative}
+.terminal .prompt{color:var(--green)}.terminal .highlight{color:#9bc7ff}
+section{padding:48px 0}.section-head{text-align:center;margin-bottom:28px}.kicker{color:#91baff;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:750}
+h2{font-size:clamp(27px,4vw,38px);letter-spacing:-1.2px;margin:8px 0}.sub{color:var(--muted);max-width:650px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{border:1px solid var(--line);background:linear-gradient(145deg,rgba(19,29,46,.9),rgba(12,17,27,.88));border-radius:16px;padding:23px}
+.icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:#24416a;color:#a9ceff;font-size:19px;margin-bottom:17px}
+.card h3{margin:0 0 7px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.step{padding:19px;border-radius:14px;border:1px solid var(--line);background:#0e1522}.num{font-size:12px;color:#8dbbff;letter-spacing:1px;font-weight:800}.step h3{font-size:15px;margin:8px 0 5px}.step p{font-size:13px;color:var(--muted);margin:0}
+.downloadbox{max-width:760px;margin:auto;text-align:center;padding:38px;border-radius:20px;border:1px solid rgba(115,158,235,.3);background:radial-gradient(ellipse at top,#1b3152 0,transparent 65%),#101725;box-shadow:0 20px 70px #0005}
+.filetag{display:inline-block;padding:5px 10px;border-radius:7px;background:#1c2b42;color:#a9caff;font-size:11px;letter-spacing:1px;font-weight:800}
+.downloadbox h2{margin:13px 0 7px}.downloadbox p{color:var(--muted);margin:0 0 22px}
+.warning{border:1px solid #765a2c;background:#2b2317;color:#f2d59b;border-radius:12px;padding:15px 17px;font-size:13px;margin-top:20px}
+footer{border-top:1px solid var(--line);padding:27px 0;color:#8291a7;font-size:12px;text-align:center}
+@media(max-width:760px){.navlinks{gap:13px;font-size:12px}.grid{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}.hero{padding:75px 0 55px}h1{letter-spacing:-2px}.terminal{font-size:11px;padding:20px 10px}.downloadbox{padding:27px 18px}}
+@media(max-width:430px){.navlinks a:nth-child(2){display:none}.steps{grid-template-columns:1fr 1fr}.wrap{width:min(100% - 28px,1100px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="brand" href="#"><span class="logo">OC</span><span>OpenCore <span style="color:#8fbaff">Direct Flash</span></span></a>
+  <div class="navlinks"><a href="#features">Features</a><a href="#guide">Installation</a><a href="#download">Download</a></div>
+</nav>
+
+<header class="hero">
+  <span class="eyebrow"><span class="dot"></span> Community installation resource</span>
+  <h1>macOS installation.<br><span class="gradient">Made simpler.</span></h1>
+  <p class="lead">A prepared DMG workflow for creating your USB installer. Flash the image, add your hardware-compatible OpenCore EFI, then boot and install.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://drive.google.com/drive/folders/1Ul3gNmAsK8ObBcghIi0LW-gDhJlCHM7s?usp=drive_link" target="_blank" rel="noopener">↓ &nbsp; Download DMG</a>
+    <a class="btn secondary" href="#guide">View installation guide&nbsp; →</a>
+  </div>
+  <div class="note">DMG hosted on Google Drive · Use your own compatible EFI configuration</div>
+
+  <div class="preview">
+    <div class="windowbar"><i></i><i></i><i></i></div>
+    <div class="terminal">
+      <div><span class="prompt">$</span> prepare-macos-usb --image custom.dmg</div>
+      <div><span class="highlight">[1/4]</span> Select the DMG image in balenaEtcher</div>
+      <div><span class="highlight">[2/4]</span> Flash the image to your USB drive</div>
+      <div><span class="highlight">[3/4]</span> Add your hardware-specific EFI folder</div>
+      <div><span class="highlight">[4/4]</span> Boot using OpenCore and start installation</div>
+      <div style="color:#7ee0bd">✓ Workflow ready. Verify compatibility before proceeding.</div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="section-head"><div class="kicker">The workflow</div><h2>Less preparation. Clear steps.</h2><p class="sub">A straightforward USB preparation process for users who already understand their hardware and OpenCore configuration.</p></div>
+  <div class="grid">
+    <article class="card"><div class="icon">⇩</div><h3>Prepared DMG</h3><p>Download the project image from the Google Drive folder linked on this page.</p></article>
+    <article class="card"><div class="icon">▣</div><h3>Direct USB Flash</h3><p>Use balenaEtcher to write the DMG image to a suitable USB drive.</p></article>
+    <article class="card"><div class="icon">⌘</div><h3>Your OpenCore EFI</h3><p>Use an EFI configuration created and tested for your specific hardware.</p></article>
+  </div>
+</section>
+
+<section id="guide">
+  <div class="section-head"><div class="kicker">Quick start</div><h2>Four steps to get started</h2><p class="sub">Follow the sequence carefully. Exact settings and compatibility depend on your computer.</p></div>
+  <div class="steps">
+    <article class="step"><div class="num">STEP 01</div><h3>Download</h3><p>Get the DMG image from the download button above.</p></article>
+    <article class="step"><div class="num">STEP 02</div><h3>Flash USB</h3><p>Open balenaEtcher, select the DMG and target USB, then flash.</p></article>
+    <article class="step"><div class="num">STEP 03</div><h3>Replace EFI</h3><p>Mount the EFI partition and add your compatible OpenCore EFI folder.</p></article>
+    <article class="step"><div class="num">STEP 04</div><h3>Boot & Install</h3><p>Choose the USB in your boot menu, start OpenCore, and follow the installer.</p></article>
+  </div>
+</section>
+
+<section id="download">
+  <div class="downloadbox">
+    <span class="filetag">DIRECT FLASH IMAGE</span>
+    <h2>Get the DMG image</h2>
+    <p>Download the image, then flash it to a USB drive using balenaEtcher.</p>
+    <a class="btn primary" href="https://drive.google.com/drive/folders/1Ul3gNmAsK8ObBcghIi0LW-gDhJlCHM7s?usp=drive_link" target="_blank" rel="noopener">↓ &nbsp; Download from Google Drive</a>
+    <div class="warning"><strong>Important:</strong> Flashing erases the selected USB drive. Back up its contents first. This image does not provide a universal EFI. You must supply a compatible EFI for your own hardware.</div>
+  </div>
+</section>
+
+<section>
+  <div class="section-head"><div class="kicker">Before you begin</div><h2>Compatibility & responsibility</h2></div>
+  <div class="grid">
+    <article class="card"><h3>Hardware-specific EFI</h3><p>OpenCore settings, drivers, kexts and ACPI files must match your system. Do not use another computer's EFI without checking compatibility.</p></article>
+    <article class="card"><h3>Back up your data</h3><p>Back up important files and confirm the target disk before formatting or installing an operating system.</p></article>
+    <article class="card"><h3>Licensing</h3><p>Use macOS and related software only in accordance with applicable Apple licensing terms and the licenses of included components.</p></article>
+  </div>
+</section>
+
+<footer>
+  <div><strong>OpenCore Direct Flash</strong> · Community resource</div>
+  <div style="margin-top:6px">Not affiliated with Apple, OpenCore or balenaEtcher. Use at your own risk.</div>
+</footer>
+</div>
+</body>
+</html>
